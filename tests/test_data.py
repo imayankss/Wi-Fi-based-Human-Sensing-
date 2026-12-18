@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
-from sensing.data import magnitude, windows, stable, split, Scaling
+
+from sensing.data import Scaling, magnitude, split, stable, windows
 from sensing.fetch import verified
 
 

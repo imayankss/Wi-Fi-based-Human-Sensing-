@@ -1,5 +1,6 @@
 import numpy as np
-from sensing.posture import features, controls, scores
+
+from sensing.posture import controls, features, scores
 
 
 def test_features():

@@ -2,15 +2,17 @@
 
 import json
 from pathlib import Path
-import numpy as np
+
 import joblib
+import numpy as np
 from sklearn.dummy import DummyClassifier
-from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import confusion_matrix, precision_recall_fscore_support
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-from .data import Scaling, STILL
+
+from .data import STILL, Scaling
 
 
 def load(part):
@@ -52,14 +54,14 @@ def scores(y, pred, labels):
     p, r, f, n = precision_recall_fscore_support(
         y, pred, labels=labels, zero_division=0
     )
-    return dict(
-        accuracy=float(np.mean(y == pred)),
-        f1=float(f.mean()),
-        precision=p.tolist(),
-        recall=r.tolist(),
-        support=n.tolist(),
-        confusion=confusion_matrix(y, pred, labels=labels).tolist(),
-    )
+    return {
+        "accuracy": float(np.mean(y == pred)),
+        "f1": float(f.mean()),
+        "precision": p.tolist(),
+        "recall": r.tolist(),
+        "support": n.tolist(),
+        "confusion": confusion_matrix(y, pred, labels=labels).tolist(),
+    }
 
 
 def inputs(x, rssi):

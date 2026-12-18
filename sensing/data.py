@@ -1,7 +1,8 @@
 """Build one-second, causal windows. No camera metadata in the signal tensor."""
 
-from pathlib import Path
 import json
+from pathlib import Path
+
 import numpy as np
 import pyarrow.parquet as pq
 
@@ -107,7 +108,7 @@ def read_packets(path, device):
         rejected += int((~keep).sum())
         b = b.filter(keep)
 
-        def bins(name):
+        def bins(name, b=b):
             return b[name].flatten().to_numpy().reshape(-1, 64)
 
         a = magnitude(bins("csi_real"), bins("csi_imag"))
@@ -122,7 +123,7 @@ def read_packets(path, device):
 
 def recording(project, step=5):
     name = project["project_id"] + ".parquet"
-    device = sorted(project["devices"])[0]
+    device = min(project["devices"])
     packets, rejected = read_packets(Path("data/raw_csi") / name, device)
     frames = pq.read_table(Path("data/frames") / name)
 
@@ -145,21 +146,21 @@ def recording(project, step=5):
         | (joints[:, :, 2] < 0.3)
     ] = 0
     pt = packets[:, 0]
-    report = dict(
-        project=project["project_id"],
-        split=split(project),
-        device=device,
-        frames=len(y),
-        excluded=int(sum(y < 0)),
-        packets=len(pt),
-        malformed=rejected,
-        resets=int(sum(np.diff(packets[:, 1]) < 0)),
-        duplicates=int(sum(np.diff(pt) == 0)),
-        reordered=int(sum(np.diff(pt) < 0)),
-        frame_restarts=int(sum(np.diff(col("frame_idx")) <= 0)),
-        gaps=int(sum(np.diff(pt) > 200)),
-        frame_gaps=int(sum(np.diff(t) > 200)),
-    )
+    report = {
+        "project": project["project_id"],
+        "split": split(project),
+        "device": device,
+        "frames": len(y),
+        "excluded": int(sum(y < 0)),
+        "packets": len(pt),
+        "malformed": rejected,
+        "resets": int(sum(np.diff(packets[:, 1]) < 0)),
+        "duplicates": int(sum(np.diff(pt) == 0)),
+        "reordered": int(sum(np.diff(pt) < 0)),
+        "frame_restarts": int(sum(np.diff(col("frame_idx")) <= 0)),
+        "gaps": int(sum(np.diff(pt) > 200)),
+        "frame_gaps": int(sum(np.diff(t) > 200)),
+    }
     assert np.all(np.diff(t) > 0), name
     order = np.argsort(pt, kind="stable")
     pt = pt[order]
@@ -181,15 +182,15 @@ def recording(project, step=5):
         start=t[0],
         end=t[-1],
     )
-    return dict(
-        x=x[:, :, :-1],
-        rssi=x[:, :, -1:],
-        y=y[pts],
-        j=joints[pts],
-        t=t[pts],
-        good=ok,
-        stable=good,
-    ), report
+    return {
+        "x": x[:, :, :-1],
+        "rssi": x[:, :, -1:],
+        "y": y[pts],
+        "j": joints[pts],
+        "t": t[pts],
+        "good": ok,
+        "stable": good,
+    }, report
 
 
 if __name__ == "__main__":
