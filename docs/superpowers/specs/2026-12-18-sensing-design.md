@@ -17,3 +17,5 @@ A local Streamlit server requires Python on the viewing computer. Serving Python
 ## Implementation choices
 
 The builder owns sampling stride, model sizes, signal preprocessing, quality rules, seeds and visual layout. Document the frozen choices and limitations. Train with CPU and save weights locally, keeping raw data out of Git. Reference data can be revealed after inference and never sets predicted position. The demo makes no claim of live sensing or dense 3D recovery.
+
+The public repository holds derived examples and program files. The Cloud URL is personal. Pin https://huggingface.co/datasets/atanasuke/wifi-csi-9action-pose at 90bda6f9d919181203c36df71e94f6640831b0df and https://github.com/Yunpeng-Ge/WiRe-Breath/releases/tag/v1.0.0 with checksums in the data lock. Require constant standing (0), sitting (3) or lying (6) through stable windows. Keep all six directional transitions distinct for the endpoint experiment.
