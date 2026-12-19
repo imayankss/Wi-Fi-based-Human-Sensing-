@@ -159,6 +159,10 @@
       <p id="model-summary"></p>
       <p>All test recordings used the same device pair. Performance on new people, rooms or devices remains uncertain. Mismatched windows test whether predictions depend on timing.</p>
       <p class="credit" id="latency"></p>
+      <p class="credit">Processed radio measurements and reference joints from
+        <a href="https://huggingface.co/datasets/atanasuke/wifi-csi-9action-pose">WiFi CSI 9-Action Pose</a>
+        by atanasuke (<a href="https://github.com/imayankss/Wi-Fi-based-Human-Sensing-/blob/main/docs/pose-data-license.md">MIT</a>).
+      </p>
     </article>
     <div class="tables">
       <article class="panel report">
@@ -182,7 +186,7 @@
       <p>Rows are recorded actions. Columns are predictions. Each cell gives the number of windows, shaded by its share of the row.</p>
       <div id="confusion" tabindex="0"></div>
       <details>
-        <summary>Precision, recall and support by action</summary>
+        <summary>Classification and joint accuracy by action</summary>
         <div id="by-action"></div>
       </details>
     </article>

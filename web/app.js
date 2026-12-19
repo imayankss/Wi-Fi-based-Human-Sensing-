@@ -395,8 +395,11 @@ function evaluate(data, labels) {
     $('latency').textContent = `CPU inference for the classifier and CNN took ${fmt(median)} ms at the median and ${fmt(p95)} ms at the 95th percentile, excluding the one-second signal history. Replay uses saved predictions.`;
   }
   if (classifier) {
-    table('by-action',['Action','Precision','Recall','Windows'],
-      labels.map((label,i) => [label, pct(classifier.precision[i]), pct(classifier.recall[i]), classifier.support[i]]));
+    const poseScores = name => data.pose.find(m => m.name === name).byAction;
+    const template = poseScores('Class template'), cnn = poseScores('Temporal CNN');
+    table('by-action',['Action','Precision','Recall','Windows','Template PCK','CNN PCK'],
+      labels.map((label,i) => [label, pct(classifier.precision[i]), pct(classifier.recall[i]),
+        classifier.support[i], pct(template[i]), pct(cnn[i])]));
   }
   if (data.groups) {
     $('recordings').hidden = false;
