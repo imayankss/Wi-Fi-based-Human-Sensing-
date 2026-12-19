@@ -3,9 +3,9 @@ export OPENBLAS_NUM_THREADS := 1
 export OMP_NUM_THREADS := 1
 export MKL_NUM_THREADS := 1
 
-.PHONY: reproduce test serve offline
+.PHONY: reproduce test serve offline mac-helper
 
-reproduce:
+reproduce: mac-helper
 	$(PYTHON) -m sensing.fetch
 	$(PYTHON) -m sensing.data
 	$(PYTHON) -m sensing.posture
@@ -23,3 +23,6 @@ serve:
 
 offline:
 	$(PYTHON) -m sensing.bundle
+
+mac-helper:
+	$(PYTHON) -m mac.package

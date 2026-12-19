@@ -1,0 +1,14 @@
+const assert = require('node:assert/strict');
+const {spread,calibrate,decide} = require('../web/motion.js');
+const points=(delta)=>Array.from({length:20},(_,i)=>({time:500*i,rssi:-60+(i%2)*delta}));
+const flat=points(0), still=points(1), moving=points(8);
+assert.equal(spread(moving),4);
+assert.equal(spread(still.slice(0,10)),null);
+assert.equal(spread([...still.slice(0,10),...still.slice(17)]),null);
+assert.ok(calibrate([flat,flat,flat,flat]).reason);
+assert.ok(calibrate([still,moving,moving,still]).reason);
+const profile=calibrate([still,moving,still,moving]);
+assert.equal(decide(profile,moving),'Walking-like variation');
+assert.equal(decide(profile,still),'Still-like variation');
+assert.equal(decide(profile,flat),'Unchanged readings');
+assert.equal(decide(profile,still.slice(0,8)),'Insufficient samples');

@@ -1,10 +1,19 @@
 # Waveform · Wi-Fi human sensing
 
-Explore seven excerpts from real Wi-Fi recordings. Watch the radio heatmap, inspect nine posture and motion probabilities, and compare two 17-joint estimates with the recorded camera keypoints. A separate experiment estimates breathing rate from 30-second segments.
+Use **Live** to measure your Mac's current Wi-Fi signal. Use **Replay** to explore seven excerpts from real Wi-Fi recordings. Watch the radio heatmap, inspect nine posture and motion probabilities, and compare two 17-joint estimates with the recorded camera keypoints. A separate experiment estimates breathing rate from 30-second segments.
 
 ![Waveform showing a recorded standing-to-sitting transition, predicted joints and channel amplitudes](docs/replay.png)
 
-## Open the dashboard
+## Start live sensing on a Mac
+
+1. Join your Wi-Fi network. In **Live**, choose **Download Mac helper** or save the [single Python file](https://github.com/imayankss/Wi-Fi-based-Human-Sensing-/raw/refs/heads/main/web/WaveformMac.py) to Downloads.
+2. Run `python3 ~/Downloads/WaveformMac.py` in Terminal. The helper needs Python 3.9 or newer with its standard library. No pip install or cloud login is needed for the local dashboard.
+3. A [local dashboard](http://127.0.0.1:8765/) opens automatically. Keep Terminal open and start calibration. If you also want the hosted page to show the readings, enter the Terminal pairing code in **Live** on the same Mac. Allow local network access if requested. Keep the code private.
+4. Leave the Mac and router in fixed positions. Follow the four prompts. Stay still, walk across the Wi-Fi path, then repeat both. A failed check disables the estimate. Save CSV before reconnecting or closing the page. Press Control-C in Terminal to shut down the receiver.
+
+The live signal, noise when available, signal-to-noise ratio and variation come from macOS CoreWLAN. A single signal-strength reading cannot supply the subcarriers the pose model needs. The movement experiment is sensitive to interference and cached readings. See [live setup, safeguards and testing](docs/live.md).
+
+## Open the recorded dashboard
 
 The [web directory](web) contains the complete app and precomputed results. It needs no camera, user account, dataset download or ML runtime. From a checkout with Python 3 installed, run the following commands.
 
@@ -19,7 +28,7 @@ Open **Waveform.html** in your browser. You can copy that single file to another
 3. Turn on **Mismatch**. The input comes from a different action and time in the same recording. The comparison target stays fixed. A similar prediction suggests the model relies on a typical pose.
 4. **Evaluation** shows the held-out results and failures. **Breathing** uses a different dataset and includes rejected examples.
 
-This is playback of recorded channel state information (CSI). It cannot detect a person using this computer's Wi-Fi, recover dense 3D anatomy or provide medical measurements.
+Replay and Breathing use recorded channel state information (CSI). The live experiment cannot establish that a person is present, recover a pose or provide medical measurements.
 
 ## What worked
 
@@ -52,7 +61,7 @@ python -m pytest -q
 
 The inference command writes `predictions.npz` with nine probabilities, CNN coordinates and a template per window. For compatible measurements use `python -m sensing.infer my.npz --output output.npz`. The sole input key is `x`, a float array shaped [windows, 8, 64] containing ordered one-second windows of ESP32-C6 HT20 magnitude medians. Use the timestamp and quality checks in [sensing/data.py](sensing/data.py) before supplying arrays. Aggregate signal strength alone cannot provide this input.
 
-## Reproduce all five phases
+## Reproduce the five recorded-data phases
 
 Run `make reproduce` from the activated environment with curl and Make installed. Allow several GB of disk space. This downloads about 1.25 GB of source data, verifies checksums, rebuilds the models and reports, runs the tests and packages the app. The commands below also work individually in order.
 

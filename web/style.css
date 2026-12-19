@@ -238,3 +238,4 @@ th:first-child { text-align: left; color: var(--text); font-size: 13px }
   .player .select i { right: 3px }
   nav svg { display: none }
 }
+@media(max-width:500px){nav svg{display:none}nav a{gap:0}}

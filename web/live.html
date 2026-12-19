@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live Wi-Fi · Waveform</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.live-brand{color:var(--accent);font-size:24px}
+.live-page{max-width:1110px}
+.setup,.readouts,.actions,.steps{display:flex;gap:16px;flex-wrap:wrap}
+.setup{padding:24px;gap:24px;margin-bottom:20px;align-items:center}
+.setup>div{flex:1 1 310px;min-width:0}
+.live-page p{color:#aabbcc;margin:9px 0 14px;max-width:75ch}
+.live-page .btn,.live-page input{border-radius:8px;border:1px solid #37465a;display:inline-block;padding:10px 16px;color:var(--text);font-weight:550;background:#182331}
+.live-page .primary{background:var(--accent);border-color:var(--accent);color:#082a21}
+.live-page .btn:hover{filter:brightness(1.09)}
+.live-page input{background:#090d13;max-width:100%;width:170px}
+.live-page code{display:block;background:#090d13;border-radius:7px;overflow-wrap:anywhere;padding:12px;margin-top:12px;color:var(--accent);user-select:all}
+.live-page .readouts>div{flex:1 1 140px;padding:18px 22px;color:var(--muted)}
+.live-page strong{color:var(--text);font-size:30px;display:block;font-weight:550;letter-spacing:-1px}
+.live-page .panel-head{flex-wrap:wrap;padding:16px 20px}
+.live-page .chart{margin:16px 0}
+.live-page canvas{display:block;width:100%;height:250px}
+.live-page .actions{gap:10px;align-items:center}
+.live-page .actions output{color:var(--muted)}
+.live-page #state[data-off]{background:#1c2430;color:#b7c4d4;border-color:#354254}
+.live-page #state[data-off]::before{background:#8a99ac}
+.live-page .test{padding:22px}
+.live-page .test h2{justify-content:space-between;flex-wrap:wrap}
+.live-page .steps{margin:16px 0;gap:10px}
+.steps span{flex:1;padding:10px 14px;border:1px solid var(--line);border-radius:8px;color:var(--muted);min-width:92px}
+.steps .active{border-color:var(--accent);color:var(--accent)}
+.steps b{display:block;font-size:15px}
+#motion{color:var(--accent);font-size:16px}
+#prompt{color:#ffca89}
+#setup-msg:empty{display:none}
+#setup-msg{color:#ffbd72}
+@media(max-width:600px){.live-page .readouts{gap:8px}.live-page .readouts>div{padding:11px;flex-basis:42%}.live-page .readouts strong{font-size:23px}.live-page .setup{padding:16px}.live-page canvas{height:195px}.live-page .btn{padding:9px 12px}.live-page .chart .panel-head{gap:10px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="live.html"><span class="live-brand">∿</span> Waveform</a>
+<nav aria-label="Views"><a href="live.html" aria-current="page">Live</a><a href="index.html#replay">Replay</a><a href="index.html#breathing">Breathing</a><a href="index.html#evaluation">Evaluation</a></nav>
+<a class="repo" href="https://github.com/imayankss/Wi-Fi-based-Human-Sensing-">GitHub</a></div></header>
+<main class="wrap live-page">
+<div class="heading"><h1>Live Wi-Fi</h1><span class="badge" id="state" data-off role="status">Disconnected</span></div>
+<section class="panel setup" id="setup">
+<div><h2>1. Start the Mac receiver</h2>
+<p>Download the helper, then run this command in Terminal. A local dashboard opens automatically. Keep Terminal open during the session.</p>
+<a id="download" class="btn primary" href="WaveformMac.py" download="WaveformMac.py">Download Mac helper</a>
+<code>python3 ~/Downloads/WaveformMac.py</code></div>
+<div><h2>2. Pair this tab <small>Optional</small></h2>
+<p>Enter the code from Terminal to view your Mac’s signal here. Allow local network access if prompted. If your browser blocks it, use the <a href="http://127.0.0.1:8765/">local dashboard</a>.</p>
+<form class="actions" id="connect"><input id="code" aria-label="Pairing code" autocomplete="off" placeholder="Pairing code" required><button class="btn">Connect</button></form>
+<p id="setup-msg" role="alert"></p></div>
+</section>
+<div class="readouts">
+<div class="panel">Signal · dBm<strong id="rssi">—</strong></div>
+<div class="panel">Noise · dBm<strong id="noise">—</strong></div>
+<div class="panel">Signal to noise · dB<strong id="snr">—</strong></div>
+<div class="panel">10 s variation · dB<strong id="variation">—</strong></div>
+</div>
+<section class="panel chart">
+<div class="panel-head"><h2>Last 60 seconds</h2><div class="actions"><output id="count">Waiting for receiver</output><button class="btn" id="csv" disabled>Save CSV</button><button id="stop" class="btn" disabled>Disconnect</button></div></div>
+<canvas id="plot" aria-label="Live signal strength and noise over the past minute"></canvas>
+<div class="legend"><span class="key">Signal</span><span class="key ref">Noise</span><span id="last"></span></div>
+</section>
+<section class="test panel">
+<h2>Movement experiment <span id="motion">Waiting for signal</span></h2>
+<p>Keep the Mac and router fixed. Stay still for the first trial, then walk across the Wi-Fi path. Repeat both trials to check the result. Each lasts 10 seconds after a 3-second countdown.</p>
+<div class="steps" id="steps"></div>
+<div class="actions"><button type="button" class="btn primary" id="begin" disabled>Start calibration</button><button class="btn" id="reset" disabled>Reset</button><output id="prompt" role="status"></output></div>
+</section>
+<p>Source · macOS CoreWLAN on your current Wi-Fi connection. Readings can repeat or change because of interference. This experiment compares signal variation and cannot establish presence, posture, joint positions or breathing. The other tabs use recorded data.</p>
+<p>Readings stay on this Mac. The CSV contains up to one hour of samples. Stop the receiver with Control-C in Terminal.</p>
+</main>
+<script src="motion.js"></script>
+<script src="live.js"></script>
+</body>
+</html>
