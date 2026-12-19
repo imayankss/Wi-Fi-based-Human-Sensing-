@@ -10,7 +10,11 @@ def package():
         '<link rel="stylesheet" href="style.css">',
         "<style>" + (web / "style.css").read_text() + "</style>",
     )
-    for js in ["motion.js", "live.js"]:
+    html = html.replace(
+        '<link rel="stylesheet" href="room.css">',
+        "<style>" + (web / "room.css").read_text() + "</style>",
+    )
+    for js in ["motion.js", "zones.js", "room.js", "live.js"]:
         html = html.replace(
             f'<script src="{js}"></script>',
             "<script>" + (web / js).read_text() + "</script>",

@@ -1,0 +1,39 @@
+#room-view{margin:0 0 16px;overflow:hidden}
+#room-view h2 small{font-size:12px;font-weight:500;color:var(--muted)}
+#room-view .panel-head{border-bottom:1px solid var(--line);padding:12px 20px}
+#room-view .btn{padding:8px 13px}
+.room-content{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(325px,1fr)}
+#room-map{display:block;width:100%;height:100%;min-height:270px;max-height:410px;background:#0a1019}
+#room-map text{font:500 16px system-ui;fill:#bdd0e6;text-anchor:middle}
+#room-map .zone-ring{stroke:#6d89ac;fill:#23354e7a;stroke-dasharray:6 5;stroke-width:1.5}
+#room-map .target .zone-ring{fill:#ffb57117;stroke:var(--warm);stroke-width:3;stroke-dasharray:none}
+#room-map .match .zone-ring{fill:#51e6c220;stroke:var(--accent);stroke-width:3;stroke-dasharray:none}
+#room-map .match text{fill:var(--accent)}
+#room-map .target text{fill:var(--warm)}
+#room-map .zone-letter{font-size:24px;font-weight:600}
+#room-map .map-note{font:14px system-ui;fill:#91a5bf}
+#room-panel{border-left:1px solid var(--line);padding:21px;min-width:0}
+#room-view .room-status{display:flex;gap:10px;align-items:center}
+#room-view .room-status svg{width:48px;height:52px;flex-shrink:0;color:var(--accent)}
+#room-view .room-status span{display:block;font-size:13px;color:var(--muted)}
+#room-view .room-status strong{font-size:21px;overflow-wrap:anywhere;letter-spacing:-.3px}
+#room-view .room-status+.room-status{margin-top:16px}
+#zone-prompt{min-height:42px;display:block;color:#ccdaee;margin:14px 0}
+#room-panel p{font-size:13px;margin:13px 0 0}
+#zone-prompt[data-active]{font-size:18px;color:var(--warm);font-weight:600}
+#zone-options{padding:20px;border-bottom:1px solid var(--line)}
+#zone-options label{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#zone-options select{padding:0 14px;appearance:auto}
+#zone-fields{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
+#zone-fields label{flex:1;min-width:200px}
+#zone-fields input{width:135px;padding:8px;cursor:text}
+#zone-fields select{flex:1}
+@media(max-width:850px){
+.room-content{display:block}
+#room-map{min-height:0;max-height:none;aspect-ratio:640/350}
+#room-panel{border-left:none;border-top:1px solid var(--line);padding:16px}
+#room-map text{font-size:20px}
+#room-map .map-note{font-size:18px}
+#room-view .panel-head{padding:10px 12px}
+#room-view h2 small{display:none}
+}

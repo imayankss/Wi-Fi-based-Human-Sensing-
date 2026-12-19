@@ -66,6 +66,8 @@ def run(busy):
             page.goto(f"http://127.0.0.1:{server.server_port}/")
             expect(page.locator("#state")).to_have_text("Connected")
             expect(page.locator("#noise")).to_have_text("−92")
+            expect(page.locator("#zone-start")).to_be_enabled()
+            expect(page.locator("#zone-estimate")).to_have_text("Unknown")
             page.locator("#begin").click()
             expect(page.locator("#prompt")).to_contain_text("Still")
             expect(page.locator("#state")).to_have_text("Disconnected", timeout=15000)

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Live Wi-Fi · Waveform</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="room.css">
 <style>
 .live-brand{color:var(--accent);font-size:24px}
 .live-page{max-width:1110px}
@@ -48,12 +49,63 @@
 <section class="panel setup" id="setup">
 <div><h2>1. Start the Mac receiver</h2>
 <p>Download the helper, then run this command in Terminal. A local dashboard opens automatically. Keep Terminal open during the session.</p>
-<a id="download" class="btn primary" href="WaveformMac.py" download="WaveformMac-v2.py">Download Mac helper</a>
-<code>python3 ~/Downloads/WaveformMac-v2.py</code></div>
+<a id="download" class="btn primary" href="WaveformMac.py" download="WaveformMac-v3.py">Download Mac helper</a>
+<code>python3 ~/Downloads/WaveformMac-v3.py</code></div>
 <div><h2>2. Pair this tab <small>Optional</small></h2>
 <p>Enter the full code from Terminal to view your Mac’s signal here. Allow local network access if prompted. If your browser blocks it, open the local address printed in Terminal.</p>
 <form class="actions" id="connect"><input id="code" aria-label="Pairing code" autocomplete="off" placeholder="Pairing code" required><button class="btn">Connect</button></form>
 <p id="setup-msg" role="alert"></p></div>
+</section>
+<section class="panel" id="room-view">
+  <div class="panel-head"><h2>Room map <small>Experimental · Wi-Fi only</small></h2>
+    <button class="btn" id="zone-edit" aria-expanded="false" aria-controls="zone-options">Edit zones</button>
+  </div>
+  <form id="zone-options" hidden>
+    <label>Spots to compare <select id="zone-count"><option>2</option><option>3</option></select></label>
+    <p>Choose separated places you can reach in five seconds. Picture your room from above. Set where each spot belongs on the map.</p>
+    <div id="zone-fields"></div>
+    <div class="actions"><button class="btn primary" id="zone-save">Save zones</button><button class="btn" type="button" id="zone-cancel">Cancel</button>
+    <output id="zone-error" role="alert"></output></div>
+  </form>
+  <div class="room-content">
+    <svg id="room-map" viewBox="0 0 640 350" role="img" aria-label="Room schematic. Position unknown.">
+      <defs>
+        <pattern id="floor-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#182638" stroke-width="1"/></pattern>
+        <radialGradient id="floor-light"><stop stop-color="#1c3044" stop-opacity=".55"/><stop offset="1" stop-color="#0f1622" stop-opacity=".1"/></radialGradient>
+      </defs>
+      <rect x="23" y="22" width="594" height="296" fill="url(#floor-light)"/>
+      <rect x="23" y="22" width="594" height="296" fill="url(#floor-grid)" stroke="#3d516a" stroke-width="5" rx="4"/>
+      <path d="M24 49V23H51 M589 23H616V49 M24 292V317H51 M589 317H616V292" stroke="#9badc3" stroke-width="4" fill="none"/>
+      <g id="room-zones"></g>
+      <g id="room-marker" style="display:none" fill="none" stroke="#51e6c2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+        <circle r="22" stroke-width="1" stroke-opacity=".4"/><circle r="6" fill="#51e6c2" cy="-7"/><path d="M-11 10Q0 -4 11 10"/>
+      </g>
+      <text class="map-note" x="320" y="341">Schematic · Shaded circles mark your chosen spots</text>
+    </svg>
+    <div id="room-panel">
+      <div class="room-status">
+        <svg viewBox="0 0 48 52" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="24" cy="25" r="15"/><circle cx="24" cy="25" r="5"/><path d="M24 4V13M24 37V46M3 25H12M36 25H45"/>
+        </svg>
+        <div><span>Possible zone</span><strong id="zone-estimate">Unknown</strong></div>
+      </div>
+      <div class="room-status">
+        <svg viewBox="0 0 48 52" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <g id="activity-unknown"><path d="M4 26H12L17 18L24 35L30 10L36 26H44" stroke="#8da3bd"/></g>
+          <g id="activity-still" style="display:none"><circle cx="24" cy="8" r="4"/><path d="M24 16V30M14 28L16 18L24 16L32 18L34 28M17 46L24 30L31 46"/></g>
+          <g id="activity-walk" style="display:none"><circle cx="29" cy="7" r="4"/><path d="M27 15L21 29L12 43H7M21 29L31 33L35 46H40M11 25L17 17L27 15L33 24L41 25"/></g>
+        </svg>
+        <div><span>Movement · Last 10 seconds</span><strong id="room-activity">Unknown</strong></div>
+      </div>
+      <output id="zone-prompt" aria-live="polite">Connect the Mac receiver to learn your zones.</output>
+      <div class="actions">
+        <button class="btn primary" id="zone-start" disabled>Learn zones</button>
+        <button class="btn" id="zone-reset" hidden>Clear</button>
+        <a href="#movement-test" id="go-motion">Set up movement</a>
+      </div>
+      <p>Matches signal patterns at chosen spots. A match cannot prove who is there or give an exact position. Activity icons show signal variation, not measured body joints.</p>
+    </div>
+  </div>
 </section>
 <div class="readouts">
 <div class="panel">Signal · dBm<strong id="rssi">—</strong></div>
@@ -66,16 +118,18 @@
 <canvas id="plot" aria-label="Live signal strength and noise over the past minute"></canvas>
 <div class="legend"><span class="key">Signal</span><span class="key ref">Noise</span><span id="last"></span></div>
 </section>
-<section class="test panel">
+<section class="test panel" id="movement-test">
 <h2>Movement experiment <span id="motion">Waiting for signal</span></h2>
 <p>Keep the Mac and router fixed. Stay still for the first trial, then walk across the Wi-Fi path. Repeat both trials to check the result. Each lasts 10 seconds after a 3-second countdown.</p>
 <div class="steps" id="steps"></div>
-<div class="actions"><button type="button" class="btn primary" id="begin" disabled>Start calibration</button><button class="btn" id="reset" disabled>Reset</button><output id="prompt" role="status"></output></div>
+<div class="actions"><button type="button" class="btn primary" id="begin" disabled>Start calibration</button><button class="btn" id="reset" disabled>Reset</button><a href="#room-view">View room map</a><output id="prompt" role="status"></output></div>
 </section>
 <p>Source · macOS CoreWLAN on your current Wi-Fi connection. Readings can repeat or change because of interference. This experiment compares signal variation and cannot establish presence, posture, joint positions or breathing. The other tabs use recorded data.</p>
 <p>Readings stay on this Mac. The CSV contains up to one hour of samples. Stop the receiver with Control-C in Terminal.</p>
 </main>
 <script src="motion.js"></script>
+<script src="zones.js"></script>
+<script src="room.js"></script>
 <script src="live.js"></script>
 </body>
 </html>

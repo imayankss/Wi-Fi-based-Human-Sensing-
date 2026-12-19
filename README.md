@@ -1,15 +1,18 @@
 # Waveform · Wi-Fi human sensing
 
-Use **Live** to measure your Mac's current Wi-Fi signal. Use **Replay** to explore seven excerpts from real Wi-Fi recordings. Watch the radio heatmap, inspect nine posture and motion probabilities, and compare two 17-joint estimates with the recorded camera keypoints. A separate experiment estimates breathing rate from 30-second segments.
+Use **Live** to compare the Wi-Fi signal with two or three spots in your room and see a still-like or walking-like activity icon. Use **Replay** to explore seven excerpts from real Wi-Fi recordings. Watch the radio heatmap, inspect nine posture and motion probabilities, and compare two 17-joint estimates with the recorded camera keypoints. A separate experiment estimates breathing rate from 30-second segments.
 
 ![Waveform showing a recorded standing-to-sitting transition, predicted joints and channel amplitudes](docs/replay.png)
 
 ## Start live sensing on a Mac
 
-1. Join your Wi-Fi network. In **Live**, choose **Download Mac helper** or save the [single Python file](https://github.com/imayankss/Wi-Fi-based-Human-Sensing-/raw/refs/heads/main/web/WaveformMac.py) as `WaveformMac-v2.py` in Downloads.
-2. Run `python3 ~/Downloads/WaveformMac-v2.py` in Terminal. The helper needs Python 3.9 or newer with its standard library. No pip install or cloud login is needed for the local dashboard.
+1. Join your Wi-Fi network. In **Live**, choose **Download Mac helper** or save the [single Python file](https://github.com/imayankss/Wi-Fi-based-Human-Sensing-/raw/refs/heads/main/web/WaveformMac.py) as `WaveformMac-v3.py` in Downloads.
+2. Run `python3 ~/Downloads/WaveformMac-v3.py` in Terminal. The helper needs Python 3.9 or newer with its standard library. No pip install or cloud login is needed for the local dashboard.
 3. The local dashboard opens automatically. If port 8765 is busy, the helper chooses a free port. Use the address shown in Terminal. Keep Terminal open and start calibration. If you also want the hosted page to show the readings, enter the entire Terminal pairing code, including any port prefix, in **Live** on the same Mac. Allow local network access if requested. Keep the code private.
-4. Leave the Mac and router in fixed positions. Follow the four prompts. Stay still, walk across the Wi-Fi path, then repeat both. A failed check disables the estimate. Save CSV before reconnecting or closing the page. Press Control-C in Terminal to shut down the receiver.
+4. Keep the Mac and router fixed. Open **Edit zones**, name two spots such as Desk and Door, and place them on the schematic. Choose **Learn zones** and follow the prompts for two visits per spot. Wait ten more seconds after the check. If the signal is ambiguous, the map says **Unknown**.
+5. Click **Set up movement**, then **Start calibration**. Stay still, walk across the Wi-Fi path, then repeat both. A failed check disables the estimate. Save CSV before reconnecting or closing the page. Press Control-C in Terminal to shut down the receiver.
+
+The map is a comparison of signal patterns. It cannot locate a person precisely or identify specific activities. The two experiments may fail independently. The room view also works with an existing v2 receiver paired to an updated hosted Live tab. The v3 download includes the room view locally.
 
 The live signal, noise when available, signal-to-noise ratio and variation come from macOS CoreWLAN. A single signal-strength reading cannot supply the subcarriers the pose model needs. The movement experiment is sensitive to interference and cached readings. See [live setup, safeguards and testing](docs/live.md).
 

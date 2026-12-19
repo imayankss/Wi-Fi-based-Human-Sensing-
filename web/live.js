@@ -6,6 +6,8 @@ let rows=[], trials=[], profile=null, running=false, start=0, connected=false, g
 const signed=n=>n==null?'—':String(n).replace('-','−');
 const recent=ms=>rows.filter(p=>p.time>rows.at(-1).time-ms);
 
+const room=roomView();
+
 function plot(){
   const canvas=el('plot'), w=canvas.clientWidth, h=canvas.clientHeight;
   const scale=devicePixelRatio||1;
@@ -102,10 +104,12 @@ function show(sample){
   el('snr').textContent=sample.noise==null?'—':sample.rssi-sample.noise;
   el('last').textContent=new Date(sample.time).toLocaleTimeString();
   el('count').textContent=rows.length.toLocaleString()+' samples';
-  tick(sample);plot();
+  tick(sample);
+  room.update(sample,rows,el('motion').textContent,running);
+  plot();
 }
 function disconnect(reason){
-  generation++;connected=false;reset();
+  generation++;connected=false;reset();room.disconnect();
   el('state').textContent='Disconnected';el('state').dataset.off='';
   el('stop').disabled=true;
   for(const id of ['rssi','noise','snr','variation'])el(id).textContent='—';
@@ -153,11 +157,11 @@ async function connect(){
 el('connect').onsubmit=e=>{e.preventDefault();connect();};
 el('stop').onclick=()=>disconnect('Disconnected. Reconnecting starts a new session. Save any data you need first.');
 el('begin').onclick=()=>{
-  reset();running=true;start=rows.at(-1).time+3000;steps();
+  reset();room.motionStart();running=true;start=rows.at(-1).time+3000;steps();
   el('prompt').textContent='Still · Get ready in 3 s';
   el('reset').disabled=false;el('begin').disabled=true;
 };
-el('reset').onclick=reset;
+el('reset').onclick=()=>{reset();room.motionReset();};
 el('csv').onclick=()=>{
   const csv=['time_ms,rssi_dbm,noise_dbm',...rows.map(p=>[p.time,p.rssi,p.noise].join(','))].join('\n');
   const a=document.createElement('a');
