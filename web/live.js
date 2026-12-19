@@ -1,7 +1,6 @@
 'use strict';
 const el=id=>document.getElementById(id);
-const base='http://127.0.0.1:8765';
-const local=location.origin===base;
+const local=document.body.hasAttribute('data-receiver') && location.hostname==='127.0.0.1';
 const names=['Still','Walk','Still check','Walk check'];
 let rows=[], trials=[], profile=null, running=false, start=0, connected=false, generation=0;
 const signed=n=>n==null?'—':String(n).replace('-','−');
@@ -116,7 +115,14 @@ function disconnect(reason){
 }
 async function connect(){
   const session=++generation;
-  const headers=local?{}:{Authorization:'Bearer '+el('code').value.trim()};
+  // A plain code is compatible with receivers on the original port.
+  const pairing=el('code').value.trim().match(/^(?:(\d{4,5})-)?([a-f0-9]{12})$/i);
+  const port=Number(pairing?.[1] || 8765);
+  if(!local && (!pairing || port<1024 || port>65535)){
+    return disconnect('Paste the full pairing code printed in Terminal, including any port prefix.');
+  }
+  const base=local?location.origin:'http://127.0.0.1:'+port;
+  const headers=local?{}:{Authorization:'Bearer '+pairing[2]};
   el('code').value='';
   el('connect').querySelector('button').disabled=true;
   el('state').textContent='Connecting';el('setup-msg').textContent='';

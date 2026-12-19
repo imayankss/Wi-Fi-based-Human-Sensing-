@@ -6,9 +6,9 @@ Use **Live** to measure your Mac's current Wi-Fi signal. Use **Replay** to explo
 
 ## Start live sensing on a Mac
 
-1. Join your Wi-Fi network. In **Live**, choose **Download Mac helper** or save the [single Python file](https://github.com/imayankss/Wi-Fi-based-Human-Sensing-/raw/refs/heads/main/web/WaveformMac.py) to Downloads.
-2. Run `python3 ~/Downloads/WaveformMac.py` in Terminal. The helper needs Python 3.9 or newer with its standard library. No pip install or cloud login is needed for the local dashboard.
-3. A [local dashboard](http://127.0.0.1:8765/) opens automatically. Keep Terminal open and start calibration. If you also want the hosted page to show the readings, enter the Terminal pairing code in **Live** on the same Mac. Allow local network access if requested. Keep the code private.
+1. Join your Wi-Fi network. In **Live**, choose **Download Mac helper** or save the [single Python file](https://github.com/imayankss/Wi-Fi-based-Human-Sensing-/raw/refs/heads/main/web/WaveformMac.py) as `WaveformMac-v2.py` in Downloads.
+2. Run `python3 ~/Downloads/WaveformMac-v2.py` in Terminal. The helper needs Python 3.9 or newer with its standard library. No pip install or cloud login is needed for the local dashboard.
+3. The local dashboard opens automatically. If port 8765 is busy, the helper chooses a free port. Use the address shown in Terminal. Keep Terminal open and start calibration. If you also want the hosted page to show the readings, enter the entire Terminal pairing code, including any port prefix, in **Live** on the same Mac. Allow local network access if requested. Keep the code private.
 4. Leave the Mac and router in fixed positions. Follow the four prompts. Stay still, walk across the Wi-Fi path, then repeat both. A failed check disables the estimate. Save CSV before reconnecting or closing the page. Press Control-C in Terminal to shut down the receiver.
 
 The live signal, noise when available, signal-to-noise ratio and variation come from macOS CoreWLAN. A single signal-strength reading cannot supply the subcarriers the pose model needs. The movement experiment is sensitive to interference and cached readings. See [live setup, safeguards and testing](docs/live.md).

@@ -21,7 +21,7 @@ def build(root):
         '<link rel="stylesheet" href="style.css">', "<style>" + css + "</style>"
     )
     html = html.replace('<script src="app.js" defer></script>', "")
-    html = html.replace('href="live.html"', 'href="http://127.0.0.1:8765/"')
+    html = html.replace('href="live.html"', 'href="https://github.com/imayankss/Wi-Fi-based-Human-Sensing-#start-live-sensing-on-a-mac"')
     return html.replace("</body>", "<script>" + js + "</script></body>")
 
 

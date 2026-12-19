@@ -1,6 +1,7 @@
 """Waveform Mac receiver. Run python3 WaveformMac.py. Stop with Control-C."""
 
 import ctypes as ct
+import errno
 import json
 import re
 import secrets
@@ -156,6 +157,20 @@ def make_handler(read, code, page):
     return Handler
 
 
+def open_server(handler, port=PORT):
+    """Keep the default when available. Let the OS allocate the fallback atomically."""
+    try:
+        return HTTPServer(("127.0.0.1", port), handler)
+    except OSError as exc:
+        if exc.errno != errno.EADDRINUSE:
+            raise
+        return HTTPServer(("127.0.0.1", 0), handler)
+
+
+def pairing_code(port, code):
+    return code if port == PORT else f"{port}-{code}"
+
+
 def main():
     if PAGE is None:
         raise RuntimeError(
@@ -163,10 +178,15 @@ def main():
         )
     receiver = Receiver()
     code = secrets.token_hex(6)
-    with HTTPServer(("127.0.0.1", PORT), make_handler(receiver, code, PAGE)) as server:
-        address = "http://127.0.0.1:" + str(PORT) + "/"
+    with open_server(make_handler(receiver, code, PAGE)) as server:
+        port = server.server_port
+        if port != PORT:
+            print(f"Port {PORT} is busy. Using port {port} for this session.")
+        address = "http://127.0.0.1:" + str(port) + "/"
         print("Local dashboard", address)
-        print("Optional pairing code for the hosted Live page", code)
+        print(
+            "Optional pairing code for the hosted Live page", pairing_code(port, code)
+        )
         print(
             "Keep Terminal open. Press Control-C to stop. No readings are saved by the helper."
         )

@@ -78,3 +78,13 @@ def test_download_current():
     from mac.package import package
 
     assert Path("web/WaveformMac.py").read_text() == package()
+
+
+def test_busy_port_keeps_existing_listener(server):
+    from mac.receiver import open_server
+
+    handler = make_handler(lambda: clean(-71, -91), "new", "Second dashboard")
+    with open_server(handler, server.server_port) as other:
+        assert other.server_port != server.server_port
+        assert other.server_address[0] == "127.0.0.1"
+        assert json.loads(get(server)[2])["rssi"] == -65

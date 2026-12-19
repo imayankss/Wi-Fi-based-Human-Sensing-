@@ -15,6 +15,7 @@ def package():
             f'<script src="{js}"></script>',
             "<script>" + (web / js).read_text() + "</script>",
         )
+    html = html.replace("<body>", "<body data-receiver>")
     html = html.replace('href="live.html"', 'href="/"')
     html = html[: html.index('<a href="index.html#')] + html[html.index("</nav>") :]
     code = Path("mac/receiver.py").read_text()

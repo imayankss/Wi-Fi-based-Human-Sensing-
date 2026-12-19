@@ -3,6 +3,7 @@
 import os
 import runpy
 import threading
+from contextlib import ExitStack
 from http.server import HTTPServer
 from pathlib import Path
 
@@ -11,7 +12,7 @@ from playwright.sync_api import expect, sync_playwright
 from mac.receiver import make_handler
 
 
-def run():
+def run(busy):
     scope = runpy.run_path(str(Path("web/WaveformMac.py")))
     count = 0
 
@@ -22,9 +23,19 @@ def run():
             raise ValueError("Receiver disconnected")
         return {"rssi": -59 + count % 3, "noise": -92}
 
-    with HTTPServer(
-        ("127.0.0.1", 8765), make_handler(sample, "secret", scope["PAGE"])
-    ) as server:
+    with ExitStack() as stack:
+        if busy:
+            stack.enter_context(
+                HTTPServer(
+                    ("127.0.0.1", 8765), make_handler(sample, "unused", "Other app")
+                )
+            )
+        code = "0123456789ab"
+        server = stack.enter_context(
+            scope["open_server"](make_handler(sample, code, scope["PAGE"]))
+        )
+        assert (server.server_port != 8765) == busy
+        pairing = scope["pairing_code"](server.server_port, code)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         with sync_playwright() as pw:
             browser = pw.chromium.launch(
@@ -39,12 +50,12 @@ def run():
                     "document.documentElement.scrollWidth <= innerWidth"
                 )
                 if width == 1440:
-                    page.locator("#code").fill("wrong")
+                    page.locator("#code").fill(pairing[:-1] + "c")
                     page.locator("#connect button").click()
                     expect(page.locator("#setup-msg")).to_contain_text(
                         "Incorrect pairing code"
                     )
-                    page.locator("#code").fill("secret")
+                    page.locator("#code").fill(pairing)
                     page.locator("#connect button").click()
                     expect(page.locator("#state")).to_have_text("Connected")
                     page.locator("#stop").click()
@@ -52,7 +63,7 @@ def run():
                     count = 0
                 page.close()
             page = browser.new_page()
-            page.goto("http://127.0.0.1:8765/")
+            page.goto(f"http://127.0.0.1:{server.server_port}/")
             expect(page.locator("#state")).to_have_text("Connected")
             expect(page.locator("#noise")).to_have_text("−92")
             page.locator("#begin").click()
@@ -69,4 +80,5 @@ def run():
 
 
 if __name__ == "__main__":
-    run()
+    run(False)
+    run(True)
